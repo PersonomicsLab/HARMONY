@@ -1,0 +1,37 @@
+function [clustermat] = Clustermatrix(varargin)
+
+   %Read in image of clusters
+   
+    ParcellationFile = niigzopen('../R_FreeSurferWhiteMatterSurface3_Parcellation_M1_K_c0_210');
+    clusters = ParcellationFile.img;
+    numclusters = max(max(max(clusters)));
+    clustermat = zeros(numclusters);
+    
+    for j = 1:numclusters
+        
+        sumname = ['Cluster' num2str(j)];
+        sumimage = niigzopen(sumname);
+
+    
+        %Build matrix of cluster to cluster connectivity strength
+        for i = 1:numclusters
+            
+            ind = find(clusters==i));
+            strength = sum(sumimage(ind))/length(ind);
+            clustermat(j,i) = strength
+            clear ind strength
+            
+            %Alternative: Matrix just shows whether clusters connect but
+            %not strength of connection
+            %if (strength>0)
+            %   clustermat(j,i) = 1
+            %else
+            %   clustermat(j,i) = 0
+            %end
+            
+        end
+        
+    end
+        
+        
+end

@@ -1,0 +1,110 @@
+Subject="Glasser_Pilot"
+Numfibers="6"
+
+Subject="PC_Subject1"
+
+i=1
+while [ $i -le $Numfibers ] ; do
+  fslmaths mean_f"$i"samples -thr 0.05 mean_f"$i"samples_thr0.05
+  fslmaths dyads"$i" -mas mean_f"$i"samples_thr0.05 dyads"$i"_thr0.05
+  fslmaths disp"$i" -mas mean_f"$i"samples_thr0.05 disp"$i"_thr0.05
+  fslmaths mean_f"$i"samples_thr0.05 -bin mean_f"$i"samples_thr0.05_bin
+  fslmaths merged_f"$i"samples.nii.gz -Tstd -mas mean_f"$i"samples_thr0.05_bin std_f"$i"samples.nii.gz
+  fslmaths merged_ph"$i"samples.nii.gz -Tstd -mas mean_f"$i"samples_thr0.05_bin std_ph"$i"samples.nii.gz
+  fslmaths merged_th"$i"samples.nii.gz -Tstd -mas mean_f"$i"samples_thr0.05_bin std_th"$i"samples.nii.gz
+  fslmaths std_f"$i"samples.nii.gz -div mean_f"$i"samples -abs var_f"$i"samples.nii.gz
+  fslmaths std_ph"$i"samples.nii.gz -div mean_ph"$i"samples -abs var_ph"$i"samples.nii.gz
+  fslmaths std_th"$i"samples.nii.gz -div mean_th"$i"samples -abs var_th"$i"samples.nii.gz
+  fslmaths var_f"$i"samples.nii.gz -add var_ph"$i"samples.nii.gz -add var_th"$i"samples.nii.gz var_"$i"samples.nii.gz
+  i=`echo "$i + 1" | bc`
+done
+fslmaths mean_f1samples_thr0.05_bin -add mean_f2samples_thr0.05_bin -add mean_f3samples_thr0.05_bin -add mean_f4samples_thr0.05_bin -add mean_f5samples_thr0.05_bin -add mean_f6samples_thr0.05_bin fiber_count.nii.gz
+fslmaths mean_f1samples -add mean_f2samples -add mean_f3samples -add mean_f4samples -add mean_f5samples -add mean_f6samples mean_fsamples
+fslmaths var_1samples -add var_2samples -add var_3samples -add var_f4samples -add var_f5samples -add var_f6samples var_samples.nii.gz
+
+caret_command -volume-fsl-to-vector dyads1.nii.gz mean_f1samples.nii.gz ../ForFreeSurfer/xfms/diff2standard.mat ../ForFreeSurfer/"$Subject".nii.gz ../ForFreeSurfer/fiber1.vector.gii -rgb 1 0 0 
+caret_command -volume-fsl-to-vector dyads2.nii.gz mean_f2samples.nii.gz ../ForFreeSurfer/xfms/diff2standard.mat ../ForFreeSurfer/"$Subject".nii.gz ../ForFreeSurfer/fiber2.vector.gii -rgb 0 0 1 
+caret_command -volume-fsl-to-vector dyads3.nii.gz mean_f3samples.nii.gz ../ForFreeSurfer/xfms/diff2standard.mat ../ForFreeSurfer/"$Subject".nii.gz ../ForFreeSurfer/fiber3.vector.gii -rgb 0 1 0 
+caret_command -volume-fsl-to-vector dyads4.nii.gz mean_f4samples.nii.gz ../ForFreeSurfer/xfms/diff2standard.mat ../ForFreeSurfer/"$Subject".nii.gz ../ForFreeSurfer/fiber4.vector.gii -rgb 1 1 0 
+caret_command -volume-fsl-to-vector dyads5.nii.gz mean_f5samples.nii.gz ../ForFreeSurfer/xfms/diff2standard.mat ../ForFreeSurfer/"$Subject".nii.gz ../ForFreeSurfer/fiber5.vector.gii -rgb 1 0 1 
+caret_command -volume-fsl-to-vector dyads6.nii.gz mean_f6samples.nii.gz ../ForFreeSurfer/xfms/diff2standard.mat ../ForFreeSurfer/"$Subject".nii.gz ../ForFreeSurfer/fiber6.vector.gii -rgb 0 1 1 
+
+
+
+
+One=`fslstats mean_f1samples_thr0.05.nii.gz -k nodif_brain_mask_ero_ero_cut.nii.gz -V | cut -d " " -f 1`
+Num=`fslstats mean_f2samples_thr0.05.nii.gz -k nodif_brain_mask_ero_ero_cut.nii.gz -V | cut -d " " -f 1`
+echo "scale=2; $Num / $One" | bc
+
+One=`fslstats mean_f1samples_thr0.05.nii.gz -k nodif_brain_mask_ero_ero_cut.nii.gz -V | cut -d " " -f 1`
+Num=`fslstats mean_f3samples_thr0.05.nii.gz -k nodif_brain_mask_ero_ero_cut.nii.gz -V | cut -d " " -f 1`
+echo "scale=2; $Num / $One" | bc
+
+One=`fslstats mean_f1samples_thr0.05.nii.gz -k nodif_brain_mask_ero_ero_cut.nii.gz -V | cut -d " " -f 1`
+Num=`fslstats mean_f4samples_thr0.05.nii.gz -k nodif_brain_mask_ero_ero_cut.nii.gz -V | cut -d " " -f 1`
+echo "scale=2; $Num / $One" | bc
+
+One=`fslstats mean_f1samples_thr0.05.nii.gz -k nodif_brain_mask_ero_ero_cut.nii.gz -V | cut -d " " -f 1`
+Num=`fslstats mean_f5samples_thr0.05.nii.gz -k nodif_brain_mask_ero_ero_cut.nii.gz -V | cut -d " " -f 1`
+echo "scale=3; $Num / $One" | bc
+
+One=`fslstats mean_f1samples_thr0.05.nii.gz -k nodif_brain_mask_ero_ero_cut.nii.gz -V | cut -d " " -f 1`
+Num=`fslstats mean_f6samples_thr0.05.nii.gz -k nodif_brain_mask_ero_ero_cut.nii.gz -V | cut -d " " -f 1`
+echo "scale=4; $Num / $One" | bc
+
+fslstats disp1_thr0.05.nii.gz -k nodif_brain_mask_ero_ero_cut.nii.gz -M
+fslstats disp2_thr0.05.nii.gz -k nodif_brain_mask_ero_ero_cut.nii.gz -M
+fslstats disp3_thr0.05.nii.gz -k nodif_brain_mask_ero_ero_cut.nii.gz -M
+fslstats disp4_thr0.05.nii.gz -k nodif_brain_mask_ero_ero_cut.nii.gz -M
+fslstats disp5_thr0.05.nii.gz -k nodif_brain_mask_ero_ero_cut.nii.gz -M
+fslstats disp6_thr0.05.nii.gz -k nodif_brain_mask_ero_ero_cut.nii.gz -M
+
+
+Subject="Glasser_Pilot"
+Numfibers="3"
+
+i=1
+while [ $i -le $Numfibers ] ; do
+  fslmaths mean_f"$i"samples -thr 0.05 mean_f"$i"samples_thr0.05
+  fslmaths dyads"$i" -mas mean_f"$i"samples_thr0.05 dyads"$i"_thr0.05
+  fslmaths disp"$i" -mas mean_f"$i"samples_thr0.05 disp"$i"_thr0.05
+  fslmaths mean_f"$i"samples_thr0.05 -bin mean_f"$i"samples_thr0.05_bin
+  fslmaths merged_f"$i"samples.nii.gz -Tstd -mas mean_f"$i"samples_thr0.05_bin std_f"$i"samples.nii.gz
+  fslmaths merged_ph"$i"samples.nii.gz -Tstd -mas mean_f"$i"samples_thr0.05_bin std_ph"$i"samples.nii.gz
+  fslmaths merged_th"$i"samples.nii.gz -Tstd -mas mean_f"$i"samples_thr0.05_bin std_th"$i"samples.nii.gz
+  fslmaths std_f"$i"samples.nii.gz -div mean_f"$i"samples -abs var_f"$i"samples.nii.gz
+  fslmaths std_ph"$i"samples.nii.gz -div mean_ph"$i"samples -abs var_ph"$i"samples.nii.gz
+  fslmaths std_th"$i"samples.nii.gz -div mean_th"$i"samples -abs var_th"$i"samples.nii.gz
+  fslmaths var_f"$i"samples.nii.gz -add var_ph"$i"samples.nii.gz -add var_th"$i"samples.nii.gz var_"$i"samples.nii.gz
+  i=`echo "$i + 1" | bc`
+done
+fslmaths mean_f1samples_thr0.05_bin -add mean_f2samples_thr0.05_bin -add mean_f3samples_thr0.05_bin  fiber_count.nii.gz
+fslmaths mean_f1samples -add mean_f2samples -add mean_f3samples  mean_fsamples
+fslmaths var_1samples -add var_2samples -add var_3samples  var_samples.nii.gz
+
+
+One=`fslstats mean_f1samples_thr0.05.nii.gz -k nodif_brain_mask.nii.gz -V | cut -d " " -f 1`
+Num=`fslstats mean_f2samples_thr0.05.nii.gz -k nodif_brain_mask.nii.gz -V | cut -d " " -f 1`
+echo "scale=2; $Num / $One" | bc
+
+One=`fslstats mean_f1samples_thr0.05.nii.gz -k nodif_brain_mask.nii.gz -V | cut -d " " -f 1`
+Num=`fslstats mean_f3samples_thr0.05.nii.gz -k nodif_brain_mask.nii.gz -V | cut -d " " -f 1`
+echo "scale=2; $Num / $One" | bc
+
+fslstats disp1_thr0.05.nii.gz -k nodif_brain_mask.nii.gz -M
+fslstats disp2_thr0.05.nii.gz -k nodif_brain_mask.nii.gz -M
+fslstats disp3_thr0.05.nii.gz -k nodif_brain_mask.nii.gz -M
+
+
+One=`fslstats mean_f1samples_thr0.05.nii.gz -k nodif_brain_mask_ero_ero.nii.gz -V | cut -d " " -f 1`
+Num=`fslstats mean_f2samples_thr0.05.nii.gz -k nodif_brain_mask_ero_ero.nii.gz -V | cut -d " " -f 1`
+echo "scale=2; $Num / $One" | bc
+
+One=`fslstats mean_f1samples_thr0.05.nii.gz -k nodif_brain_mask_ero_ero.nii.gz -V | cut -d " " -f 1`
+Num=`fslstats mean_f3samples_thr0.05.nii.gz -k nodif_brain_mask_ero_ero.nii.gz -V | cut -d " " -f 1`
+echo "scale=2; $Num / $One" | bc
+
+fslstats disp1_thr0.05.nii.gz -k nodif_brain_mask_ero_ero.nii.gz -M
+fslstats disp2_thr0.05.nii.gz -k nodif_brain_mask_ero_ero.nii.gz -M
+fslstats disp3_thr0.05.nii.gz -k nodif_brain_mask_ero_ero.nii.gz -M
+

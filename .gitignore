@@ -1,0 +1,49 @@
+# Python environments
+harmony_py/
+venv/
+.venv/
+env/
+site-packages/
+__pycache__/
+*.pyc
+*.pyo
+*.so
+
+# Data and imaging files
+data/
+output/
+results/
+Result/
+*.csv
+*.tsv
+*.nii
+*.nii.gz
+*.dtseries.nii
+*.dscalar.nii
+*.ptseries.nii
+*.pconn.nii
+*.h5
+*.mat
+*.pkl
+*.joblib
+
+# Logs and temporary files
+logs/
+*.log
+*.out
+*.err
+.DS_Store
+.ipynb_checkpoints/
+
+# Do not track embedded repos / environments
+scripts/hcp_pipeline/lib/cifti-matlab/
+scripts/utils/harmony_py/
+harmony_py/
+site-packages/
+__pycache__/
+*.pyc
+*.so
+*~
+
+# Editor backup files
+*~

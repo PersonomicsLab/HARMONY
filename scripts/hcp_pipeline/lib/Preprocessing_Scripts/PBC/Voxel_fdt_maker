@@ -1,0 +1,43 @@
+function [numvoxels] = Voxel_fdt_maker(varargin)
+%Create image of path distribution for all voxels in seed mask
+
+   %Read in fdt_matrix2 and tract_space_coords_for_fdt_matrix2
+   
+    fdt_matrix2 = niigzopen('fdt_matrix2');
+    fdt = fdt_matrix2.img;
+    tract_coords = niigzopen('tract_space_coords_for_fdt_matrix2');
+    ParcellationFile = niigzopen('../R_FreeSurferWhiteMatterSurface3_Parcellation_M1_K_c0_210');
+    
+    %Determine the number of images to be generated
+    numvoxels = length(coords.img);
+    
+    %For each voxel create an image of its targets
+    for i=1:numvoxels
+        
+        %Voxel path distribution
+        voxfdt = fdt(i,:);
+        
+        %Prepare image header
+        voximage = ParcellationFile;
+        voximage.img = zeros(58,85,85);
+        voximg = voximage.img;
+        Xtract = tract_coords.img(:,1);
+        Ytract = tract_coords.img(:,2);
+        Ztract = tract_coords.img(:,3);
+        
+        %Populate volume with path distribution values
+        for n=1:length(numvoxels)
+            voximg(Xtract(n)+1,Ytract(n)+1,Ztract(n)+1) = voxfdt(n);
+        end
+        
+        %Create and save image
+        voximage.img = voximg;
+        voxname = ['Voxel' num2str(i)];
+        niigzsave(voximage, voxname);
+        
+        clear voxname
+        clear X Y Z
+        clear voximage voximg
+        clear voxfdt
+    end
+end

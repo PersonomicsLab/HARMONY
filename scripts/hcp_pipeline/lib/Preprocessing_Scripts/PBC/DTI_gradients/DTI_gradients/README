@@ -1,0 +1,14 @@
+input = dti_data_matrix_s.mat
+	contains one variable, single, called dti_matrix_s
+	
+so,
+
+
+
+dti_matrix_s=single(your_variable);
+save dti_data_matrix_s.mat
+
+
+fc_areas_v8_0.m   needs .mat file with node_atlas in it
+						method_settings.m file
+						
